@@ -207,7 +207,7 @@ Use `skipOffer: true` when you want to bypass the offer screen and take users di
 <!DOCTYPE html>
 <html>
 <head>
-  <script src="https://cdn.gonift.com/sdk/latest/nift-web-sdk.umd.min.js"></script>
+  <script src="https://cdn.nift.me/sdk/webembed/latest/nift-web-sdk.umd.min.js"></script>
 </head>
 <body>
   <!-- Your own custom offer presentation -->
