@@ -49,4 +49,4 @@ This will give you json similar to the following:
 }
 ```
 
-Possible "status" field values: "available" and "selected"
+Possible "status" field values: "available", "activated" and "selected"
