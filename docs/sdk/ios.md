@@ -44,7 +44,7 @@ All together, creating the view looks like the following:
 import NiftCardFlowSource
 
 struct ContentView: View {
-    var config = NiftCardFlowConfig(
+    var config = try? NiftCardFlowConfig(
         customerInfo: CustomerInfo(
             customer: Customer(
                 email: "person@email.com",
@@ -56,15 +56,74 @@ struct ContentView: View {
         clientId: "xxxxxxxxxx")
 
     var body: some View {
-        VStack {
+        if let config {
             NiftCardFlowView(config: config)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
 ```
 
+`NiftCardFlowConfig` throws a [`ConfigError`](#configerror) if a required value is missing. Use `do`/`catch` instead of `try?` to see which one.
+
 Please keep in mind that referral code and client ID are subject to change and should not be hard coded.
+
+### Tracking Impressions
+To record when a customer sees your entry point to the Nift Card flow (such as a banner or a button), call `NiftManager.trackImpression` when it's shown. `NiftCardFlow.install()` must be called first.
+
+```swift
+public static func trackImpression(
+    referralCode: String, clientId: String, customerId: String,
+    countryCode: SupportedCountry? = nil, placement: String? = nil
+) async throws
+```
+
+| name           | type             | default      |
+|:---------------|:-----------------|:-------------|
+| `referralCode` | String           | - (required) |
+| `clientId`     | String           | - (required) |
+| `customerId`   | String           | - (required) |
+| `countryCode`  | SupportedCountry | - (optional) |
+| `placement`    | String           | - (optional) |
+
+- `customerId`: your own ID for the customer, up to 128 characters.
+- `placement`: where the entry point is shown in your app, to tell several entry points apart. Up to 32 characters.
+
+For example, in SwiftUI:
+```swift
+import NiftCardFlowSource
+
+NiftBanner()
+    .task {
+        do {
+            try await NiftManager.trackImpression(
+                referralCode: "code",
+                clientId: "xxxxxxxxxx",
+                customerId: "customer-id",
+                placement: "home_banner"
+            )
+        } catch {
+            // A required value is missing, or NiftCardFlow.install() wasn't called
+        }
+    }
+```
+
+`trackImpression` only throws a [`ConfigError`](#configerror), for setup mistakes. It doesn't throw if the request itself fails, so there's nothing to retry.
+
+### Themes
+The SDK comes with a default light theme and a default dark theme. Themes are currently configured by us (Nift), so please contact us to change the colors, fonts or other styles for your app. Anything not customized uses the default for that theme.
+
+The light theme is shown unless you ask for the dark one. The SDK doesn't follow the device's appearance on its own.
+
+To start with the dark theme, set `isDarkTheme` when creating the config:
+```swift
+try NiftCardFlowConfig(customerInfo: customerInfo, referralCode: "code", clientId: "xxxxxxxxxx", isDarkTheme: true)
+```
+
+To switch themes for a view that's already shown, call `setIsDarkTheme` on the config:
+```swift
+public func setIsDarkTheme(darkTheme: Bool)
+```
 
 ### Additional Functions
 In the `NiftCardFlowConfig`, there are optional functions that can be called, many of which can be used for callbacks (with Combine).
@@ -92,13 +151,9 @@ To receive a callback when the user selects a gift, call `getSelectionUpdates`
 public func getSelectionUpdates() -> AnyPublisher<Void, Never>
 ```
 
-And finally, while we do not at the moment have a default dark theme, the SDK does support having custom light and dark themes. To switch for a view that's already shown, feel free to call `setIsDarkTheme`.
-```swift
-public func setIsDarkTheme(darkTheme: Bool) 
-```
-
 ## Requirements
-Download the latest version of Xcode. Xcode 11 and above comes with a built-in Swift Package Manager.
+- iOS 17 or later
+- Xcode 26.4 or later, which comes with a built-in Swift Package Manager
 
 For more information on Swift Package Manager, view the [official Swift documentation](https://www.swift.org/package-manager/).
 
@@ -109,11 +164,25 @@ via Xcode:
 1. Go to File > Add Package Dependencies
 2. Enter the package URL with token (https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios.git). This should not require signing in separately with a user.
 3. Select your dependency rule (usually Up to Next Major Version)
+4. (Optional) To show the confetti animation on the start page, repeat these steps for **one** of our [Lottie](https://github.com/airbnb/lottie-ios) packages, using the same token, and add its `NiftCardFlowLottie` product to your app target:
+    - If your app uses `lottie-spm`, or doesn't use Lottie yet: https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios-lottie.git
+    - If your app uses `lottie-ios`: https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios-lottie-ios.git
 
-or add the following to your Package.swift
+or add the following to the dependencies in your Package.swift
+```swift
+.package(url: "https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios.git", from: "4.1.0"),
+// Optional, for the confetti. Use nift-card-flow-ios-lottie-ios.git instead if your app uses lottie-ios.
+.package(url: "https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios-lottie.git", from: "1.0.0")
 ```
-.package(url: "https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios.git", from: "3.1.6")
+
+and to your target's dependencies
+```swift
+.product(name: "NiftCardFlow", package: "nift-card-flow-ios"),
+// Optional, for the confetti. The package is nift-card-flow-ios-lottie-ios if your app uses lottie-ios.
+.product(name: "NiftCardFlowLottie", package: "nift-card-flow-ios-lottie")
 ```
+
+No code is needed for the confetti; `NiftCardFlow.install()` finds the package. Without it, the flow works the same with no confetti.
 
 ## Types
 ### CustomerInfo
@@ -153,3 +222,16 @@ or add the following to your Package.swift
 | `bold`  | string | - (required) |
 | `semiBold`     | string | - (optional) defaults to bold |
 | `extraBold`   | string | - (optional) defaults to bold |
+
+### ConfigError
+Thrown when the SDK is set up incorrectly.
+
+| case                  | thrown by                               | reason |
+|:----------------------|:----------------------------------------|:-------|
+| `missingReferralCode` | `NiftCardFlowConfig`, `trackImpression` | The referral code is empty |
+| `missingClientId`     | `NiftCardFlowConfig`, `trackImpression` | The client ID is empty |
+| `missingEmail`        | `NiftCardFlowConfig`                    | `emailEncrypted` is true, but the customer has no email |
+| `missingCustomerId`   | `trackImpression`                       | The customer ID is empty |
+| `notInstalled`        | `trackImpression`                       | `NiftCardFlow.install()` wasn't called first |
+
+New cases may be added in later versions, so include `@unknown default` when switching over it.
