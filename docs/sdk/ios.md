@@ -164,25 +164,25 @@ via Xcode:
 1. Go to File > Add Package Dependencies
 2. Enter the package URL with token (https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios.git). This should not require signing in separately with a user.
 3. Select your dependency rule (usually Up to Next Major Version)
-4. (Optional) To show the confetti animation on the start page, repeat these steps for **one** of our [Lottie](https://github.com/airbnb/lottie-ios) packages, using the same token, and add its `NiftCardFlowLottie` product to your app target:
+4. Repeat these steps for **one** of our [Lottie](https://github.com/airbnb/lottie-ios) packages, which plays the start page animation. Use the same token, and add its `NiftCardFlowLottie` product to your app target:
     - If your app uses `lottie-spm`, or doesn't use Lottie yet: https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios-lottie.git
     - If your app uses `lottie-ios`: https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios-lottie-ios.git
 
 or add the following to the dependencies in your Package.swift
 ```swift
 .package(url: "https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios.git", from: "4.1.0"),
-// Optional, for the confetti. Use nift-card-flow-ios-lottie-ios.git instead if your app uses lottie-ios.
+// Use nift-card-flow-ios-lottie-ios.git instead if your app uses lottie-ios
 .package(url: "https://oauth2:{GITHUB_TOKEN}@github.com/nift-sdks/nift-card-flow-ios-lottie.git", from: "1.0.0")
 ```
 
 and to your target's dependencies
 ```swift
 .product(name: "NiftCardFlow", package: "nift-card-flow-ios"),
-// Optional, for the confetti. The package is nift-card-flow-ios-lottie-ios if your app uses lottie-ios.
+// The package is nift-card-flow-ios-lottie-ios if your app uses lottie-ios
 .product(name: "NiftCardFlowLottie", package: "nift-card-flow-ios-lottie")
 ```
 
-No code is needed for the confetti; `NiftCardFlow.install()` finds the package. Without it, the flow works the same with no confetti.
+The Lottie package needs no extra code; `NiftCardFlow.install()` finds it.
 
 ## Types
 ### CustomerInfo
