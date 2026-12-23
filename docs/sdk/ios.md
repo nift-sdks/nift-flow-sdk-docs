@@ -191,12 +191,12 @@ No code is needed for the confetti; `NiftCardFlow.install()` finds the package. 
 | `customer`      | Customer     | - (required)      |
 | `countryCode`   | SupportedCountry  | `.US`             |
 | `language`      | SupportedLanguage | `.en`             |
-| `profile`       | `[String: Any]`       | - (optional)      |
+| `profile`       | `[String: Codable]`       | - (optional)      |
 | `passedMLDA`    | Bool      | - (optional)      |
 
 - `passedMLDA`: whether the user is of minimum legal drinking age or not.
 - `countryCode`: ISO 2 letter country code. Right now only the US, Canada, Australia, and the UK are supported. Defaults to the US.
-- `language`: language code. Right now only english and french are supported. Defaults to english.**\***
+- `language`: language code. Right now only english, french and spanish are supported. Defaults to english.**\***
 - `profile`: any user info you want to attach to the customer in Nift to provide better gifts. If used, this must be a hash.
 
 **Note:** Even if a language is selected, if the gift or your location (based on client ID/referral code) doesn't support the lanugage, a language that is supported will be shown instead (most likely english). i.e. only Canadian locations support french at the moment.
@@ -204,24 +204,24 @@ No code is needed for the confetti; `NiftCardFlow.install()` finds the package. 
 ### Customer
 | name        | type   | default      |
 |:------------|:-------|:-------------|
-| `firstName` | string | - (required) |
-| `lastName`  | string | - (required) |
-| `email`     | string | - (required) |
-| `zipcode`   | string | - (optional) |
+| `firstName` | String | - (required) |
+| `lastName`  | String | - (required) |
+| `email`     | String | - (required) |
+| `zipcode`   | String | - (optional) |
 
-### NiftCountry
+### SupportedCountry
 `.US | .CA | .GB | .AU` 
 
-### NiftLanguage
-`.en | .fr`
+### SupportedLanguage
+`.en | .fr | .es`
 
 ### NiftFont
 | name        | type   | default      |
 |:------------|:-------|:-------------|
-| `regular` | string | - (required) |
-| `bold`  | string | - (required) |
-| `semiBold`     | string | - (optional) defaults to bold |
-| `extraBold`   | string | - (optional) defaults to bold |
+| `regular` | String | - (required) |
+| `bold`  | String | - (required) |
+| `semiBold`     | String | - (optional) defaults to bold |
+| `extraBold`   | String | - (optional) defaults to bold |
 
 ### ConfigError
 Thrown when the SDK is set up incorrectly.
@@ -230,7 +230,6 @@ Thrown when the SDK is set up incorrectly.
 |:----------------------|:----------------------------------------|:-------|
 | `missingReferralCode` | `NiftCardFlowConfig`, `trackImpression` | The referral code is empty |
 | `missingClientId`     | `NiftCardFlowConfig`, `trackImpression` | The client ID is empty |
-| `missingEmail`        | `NiftCardFlowConfig`                    | `emailEncrypted` is true, but the customer has no email |
 | `missingCustomerId`   | `trackImpression`                       | The customer ID is empty |
 | `notInstalled`        | `trackImpression`                       | `NiftCardFlow.install()` wasn't called first |
 
